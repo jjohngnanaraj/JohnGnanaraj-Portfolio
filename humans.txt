@@ -1,0 +1,15 @@
+/* TEAM */
+
+  Designer & Front-End Engineer: John Gnanaraj J
+  Site: https://jjohngnanaraj.github.io/JohnGnanaraj-Portfolio/
+  Contact: johngnanaraj.j [at] gmail.com
+  LinkedIn: https://www.linkedin.com/in/johngnanaraj/
+  Location: Chennai, Tamil Nadu, India
+
+/* SITE */
+
+  Language: English
+  Standards: HTML5, CSS3, ECMAScript 2015+, WCAG 2.2 AA
+  Components: None. Written by hand.
+  Build tools: None.
+  Typefaces: Archivo, Source Serif 4, IBM Plex Mono

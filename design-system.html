@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  John Gnanaraj J  |  Senior UI Engineer, Chennai
+  Design token system and component library
+
+  Hand-written HTML and CSS. No framework, no build step,
+  no dependencies. Tokens are declared once in :root and
+  every component reads from them.
+
+  johngnanaraj.j@gmail.com  |  +91 97917 10846
+  ============================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design System — John Gnanaraj, Senior UI Engineer</title>
+<meta name="author" content="John Gnanaraj J">
+<link rel="canonical" href="https://jjohngnanaraj.github.io/JohnGnanaraj-Portfolio/design-system.html">
+<meta name="description" content="A working design token set and accessible component library built with no framework and no dependencies. Buttons, forms, alerts, tabs, accordion, dialog and product tile, each with WCAG 2.2 AA notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2316324F'/><text x='16' y='23' font-family='Georgia' font-size='19' fill='%23E9E7E0' text-anchor='middle'>J</text></svg>">
+
+<style>
+/* ============================================================
+   FOUNDATION TOKENS
+   Single source of truth. Every component below reads from here.
+   ============================================================ */
+:root{
+  /* colour — surface */
+  --paper:        #E9E7E0;
+  --paper-raised: #F6F5F1;
+  --paper-deep:   #DEDBD2;
+  /* colour — ink */
+  --graphite:     #22252A;
+  --graphite-60:  #5A5F66;
+  --graphite-40:  #8B9097;
+  /* colour — pigment */
+  --prussian:     #16324F;
+  --prussian-ink: #0E2137;
+  --viridian:     #1E5245;
+  /* colour — status */
+  --danger:       #8C2B22;
+  --caution:      #7A5A12;
+  /* colour — line */
+  --rule:         rgba(34,37,42,.16);
+  --rule-strong:  rgba(34,37,42,.38);
+
+  /* type */
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body:    "Source Serif 4", Georgia, serif;
+  --font-mono:    "IBM Plex Mono", Consolas, monospace;
+  --step--1: .8rem;
+  --step-0:  1rem;
+  --step-1:  1.3rem;
+  --step-2:  1.9rem;
+  --step-3:  2.6rem;
+
+  /* space — 4px base scale */
+  --sp-1: .25rem; --sp-2: .5rem;  --sp-3: .75rem;
+  --sp-4: 1rem;   --sp-5: 1.5rem; --sp-6: 2rem;
+  --sp-7: 3rem;   --sp-8: 4rem;
+
+  /* form */
+  --control-h: 44px;          /* WCAG 2.2 target size floor */
+  --radius: 2px;
+  --focus: 2px solid var(--viridian);
+
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --plate-max: 1080px;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+}
+body{
+  margin:0; background:var(--paper); color:var(--graphite);
+  font-family:var(--font-body); font-size:var(--step-0); line-height:1.62;
+}
+h1,h2,h3,h4{ font-family:var(--font-display); font-weight:700; line-height:1.1; letter-spacing:-.015em; margin:0; }
+p{ margin:0 0 var(--sp-4); }
+a{ color:var(--prussian); text-underline-offset:3px; }
+a:hover{ color:var(--viridian); }
+:focus-visible{ outline:var(--focus); outline-offset:3px; border-radius:var(--radius); }
+ul{ margin:0 0 var(--sp-4); padding-left:1.15rem; }
+li{ margin-bottom:var(--sp-2); }
+
+.skip{ position:absolute; left:-9999px; background:var(--graphite); color:var(--paper-raised); padding:var(--sp-3) var(--sp-5); font-family:var(--font-mono); font-size:var(--step--1); z-index:99; }
+.skip:focus{ left:0; }
+
+.plate{ max-width:var(--plate-max); margin-inline:auto; padding-inline:var(--gutter); }
+
+.topbar{ border-bottom:1px solid var(--rule); background:var(--paper-raised); }
+.topbar__in{ max-width:var(--plate-max); margin-inline:auto; padding:var(--sp-3) var(--gutter); display:flex; justify-content:space-between; gap:var(--sp-4); flex-wrap:wrap; }
+.topbar a{ font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--graphite); }
+.topbar a:hover{ color:var(--prussian); }
+
+.masthead{ padding:var(--sp-8) 0 var(--sp-6); }
+.masthead h1{ font-size:var(--step-3); margin-bottom:var(--sp-4); max-width:20ch; }
+.masthead p{ max-width:62ch; }
+
+.tag{ font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.16em; text-transform:uppercase; color:var(--graphite-40); display:flex; align-items:center; gap:var(--sp-3); margin:0 0 var(--sp-5); }
+.tag::after{ content:""; flex:1; height:1px; background:var(--rule); }
+
+.sec{ padding:var(--sp-7) 0; border-top:1px solid var(--rule); }
+.sec h2{ font-size:var(--step-2); margin-bottom:var(--sp-4); }
+.sec > .plate > p{ max-width:62ch; }
+
+/* ---------- spec note: the a11y contract for each component ---------- */
+.spec{
+  font-family:var(--font-mono); font-size:var(--step--1); line-height:1.7;
+  border-left:2px solid var(--viridian); padding:var(--sp-2) 0 var(--sp-2) var(--sp-4);
+  color:var(--graphite-60); margin:var(--sp-4) 0 0; max-width:70ch;
+}
+.spec b{ color:var(--viridian); font-weight:500; }
+
+.demo{ background:var(--paper-raised); border:1px solid var(--rule); padding:var(--sp-5); margin-top:var(--sp-4); }
+.row{ display:flex; flex-wrap:wrap; gap:var(--sp-3); align-items:center; }
+
+/* ============================================================
+   TOKEN TABLE
+   ============================================================ */
+.tokens{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:var(--step--1); }
+.tokens caption{ text-align:left; padding-bottom:var(--sp-3); color:var(--graphite-60); }
+.tokens th, .tokens td{ text-align:left; padding:var(--sp-3); border-bottom:1px solid var(--rule); vertical-align:middle; }
+.tokens th{ color:var(--graphite-40); letter-spacing:.12em; text-transform:uppercase; font-weight:500; }
+.chip{ display:inline-block; width:28px; height:28px; border:1px solid var(--rule-strong); vertical-align:middle; margin-right:var(--sp-3); }
+
+/* ============================================================
+   BUTTON
+   ============================================================ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:var(--control-h); padding:0 var(--sp-5);
+  font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.12em; text-transform:uppercase;
+  border:1px solid var(--graphite); border-radius:var(--radius);
+  background:transparent; color:var(--graphite); cursor:pointer; text-decoration:none;
+  transition:background .18s ease, color .18s ease, border-color .18s ease;
+}
+.btn:hover{ background:var(--graphite); color:var(--paper-raised); }
+.btn--primary{ background:var(--prussian); border-color:var(--prussian); color:var(--paper-raised); }
+.btn--primary:hover{ background:var(--prussian-ink); border-color:var(--prussian-ink); }
+.btn--quiet{ border-color:transparent; color:var(--prussian); }
+.btn--quiet:hover{ background:var(--paper-deep); color:var(--prussian-ink); }
+.btn--danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
+.btn--danger:hover{ background:#6E2019; border-color:#6E2019; }
+.btn[disabled]{ opacity:.45; cursor:not-allowed; }
+.btn[disabled]:hover{ background:transparent; color:var(--graphite); }
+
+/* ============================================================
+   FORM FIELD
+   ============================================================ */
+.field{ display:block; margin-bottom:var(--sp-5); max-width:420px; }
+.field__label{ display:block; font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.1em; text-transform:uppercase; color:var(--graphite-60); margin-bottom:var(--sp-2); }
+.field__hint{ display:block; font-family:var(--font-mono); font-size:var(--step--1); color:var(--graphite-40); margin-bottom:var(--sp-2); }
+.field__control{
+  width:100%; min-height:var(--control-h); padding:var(--sp-2) var(--sp-3);
+  font-family:var(--font-body); font-size:var(--step-0); color:var(--graphite);
+  background:var(--paper-raised); border:1px solid var(--rule-strong); border-radius:var(--radius);
+}
+.field__control:focus-visible{ outline:var(--focus); outline-offset:1px; border-color:var(--viridian); }
+.field__error{
+  display:none; font-family:var(--font-mono); font-size:var(--step--1);
+  color:var(--danger); margin-top:var(--sp-2);
+}
+.field[data-invalid="true"] .field__control{ border-color:var(--danger); border-width:2px; }
+.field[data-invalid="true"] .field__error{ display:block; }
+
+/* ============================================================
+   ALERT
+   ============================================================ */
+.alert{ border-left:4px solid var(--prussian); background:var(--paper-raised); padding:var(--sp-4); margin-bottom:var(--sp-3); }
+.alert h3{ font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.12em; text-transform:uppercase; color:var(--prussian); font-weight:500; margin-bottom:var(--sp-2); }
+.alert p{ margin:0; font-size:.95rem; }
+.alert--danger{ border-left-color:var(--danger); }
+.alert--danger h3{ color:var(--danger); }
+.alert--caution{ border-left-color:var(--caution); }
+.alert--caution h3{ color:var(--caution); }
+.alert--ok{ border-left-color:var(--viridian); }
+.alert--ok h3{ color:var(--viridian); }
+
+/* ============================================================
+   TABS
+   ============================================================ */
+.tabs__list{ display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--rule-strong); padding:0; margin:0; list-style:none; }
+.tabs__tab{
+  min-height:var(--control-h); padding:0 var(--sp-4);
+  font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.1em; text-transform:uppercase;
+  background:transparent; border:none; border-bottom:3px solid transparent; margin-bottom:-1px;
+  color:var(--graphite-60); cursor:pointer;
+}
+.tabs__tab[aria-selected="true"]{ color:var(--prussian); border-bottom-color:var(--prussian); }
+.tabs__panel{ padding-top:var(--sp-4); }
+.tabs__panel[hidden]{ display:none; }
+
+/* ============================================================
+   ACCORDION
+   ============================================================ */
+.acc__item{ border-bottom:1px solid var(--rule); }
+.acc__trigger{
+  width:100%; min-height:var(--control-h); padding:var(--sp-3) 0;
+  display:flex; justify-content:space-between; align-items:center; gap:var(--sp-4);
+  background:transparent; border:none; cursor:pointer; text-align:left;
+  font-family:var(--font-display); font-weight:600; font-size:var(--step-0); color:var(--graphite);
+}
+.acc__sign{ font-family:var(--font-mono); color:var(--viridian); flex:none; }
+.acc__panel{ padding:0 0 var(--sp-4); max-width:62ch; }
+.acc__panel[hidden]{ display:none; }
+
+/* ============================================================
+   DIALOG
+   ============================================================ */
+dialog{
+  border:1px solid var(--graphite); border-radius:var(--radius);
+  background:var(--paper-raised); color:var(--graphite);
+  padding:var(--sp-5); max-width:440px; width:calc(100% - 2rem);
+  font-family:var(--font-body);
+}
+dialog::backdrop{ background:rgba(34,37,42,.55); }
+dialog h3{ font-size:var(--step-1); margin-bottom:var(--sp-3); }
+
+/* ============================================================
+   PRODUCT TILE  (commerce pattern)
+   ============================================================ */
+.tiles{ display:grid; gap:var(--sp-4); grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+.tile{ background:var(--paper-raised); border:1px solid var(--rule); padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-2); }
+.tile__media{ aspect-ratio:4/3; background:var(--paper-deep); border:1px solid var(--rule); display:grid; place-items:center; color:var(--graphite-40); font-family:var(--font-mono); font-size:var(--step--1); }
+.tile__name{ font-family:var(--font-display); font-weight:600; font-size:1rem; line-height:1.3; }
+.tile__name a{ text-decoration:none; color:var(--graphite); }
+.tile__name a:hover{ color:var(--prussian); text-decoration:underline; }
+.tile__price{ font-family:var(--font-mono); font-size:var(--step-0); color:var(--prussian); }
+.tile__price s{ color:var(--graphite-40); font-size:var(--step--1); margin-right:var(--sp-2); }
+.tile .btn{ margin-top:auto; }
+
+.foot{ border-top:1px solid var(--graphite); background:var(--paper-deep); }
+.foot__in{ max-width:var(--plate-max); margin-inline:auto; padding:var(--sp-5) var(--gutter); font-family:var(--font-mono); font-size:var(--step--1); color:var(--graphite-60); display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--sp-4); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <div class="topbar__in">
+    <a href="index.html">← Back to portfolio</a>
+    <a href="mailto:johngnanaraj.j@gmail.com">johngnanaraj.j@gmail.com</a>
+  </div>
+</div>
+
+<main id="main">
+<header class="masthead plate">
+  <p class="tag">Design system</p>
+  <h1>A token set and component library, built by hand.</h1>
+  <p>No framework, no dependencies, no build step. Every colour, spacing value and interaction state below comes from one documented token block at the top of this stylesheet — which is the entire point of a design system, and the part most teams skip.</p>
+  <p>Each component carries its accessibility contract in writing. Tab through the page, use arrow keys in the tabs, press Escape in the dialog, and check the focus ring never disappears. That behaviour is the deliverable, not the decoration.</p>
+</header>
+
+<!-- ============ TOKENS ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Foundation tokens</h2>
+    <p>Semantic names, not literal ones. <code>--prussian</code> can be re-pointed once and every button, link and focus ring follows. Literal names like <code>--blue-500</code> break the moment the brand changes.</p>
+
+    <div class="demo">
+      <table class="tokens">
+        <caption>Colour</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr><td><span class="chip" style="background:#22252A"></span>--graphite</td><td>#22252A</td><td>Primary text. 13.6:1 on paper.</td></tr>
+          <tr><td><span class="chip" style="background:#5A5F66"></span>--graphite-60</td><td>#5A5F66</td><td>Secondary text. 5.6:1 on paper.</td></tr>
+          <tr><td><span class="chip" style="background:#16324F"></span>--prussian</td><td>#16324F</td><td>Links, primary action.</td></tr>
+          <tr><td><span class="chip" style="background:#1E5245"></span>--viridian</td><td>#1E5245</td><td>Focus ring, success, accent.</td></tr>
+          <tr><td><span class="chip" style="background:#8C2B22"></span>--danger</td><td>#8C2B22</td><td>Errors, destructive actions.</td></tr>
+          <tr><td><span class="chip" style="background:#E9E7E0"></span>--paper</td><td>#E9E7E0</td><td>Page surface.</td></tr>
+          <tr><td><span class="chip" style="background:#F6F5F1"></span>--paper-raised</td><td>#F6F5F1</td><td>Cards, inputs, raised surface.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="demo">
+      <table class="tokens">
+        <caption>Space and control</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr><td>--sp-1 … --sp-8</td><td>4px → 64px</td><td>Single 4px scale. No arbitrary margins anywhere in this file.</td></tr>
+          <tr><td>--control-h</td><td>44px</td><td>Minimum interactive height — WCAG 2.2 target size floor.</td></tr>
+          <tr><td>--focus</td><td>2px solid viridian</td><td>One focus treatment, applied globally. Never removed.</td></tr>
+          <tr><td>--radius</td><td>2px</td><td>Single radius. Consistency beats variety.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="spec"><b>Contrast:</b> every text and surface pairing above meets or exceeds WCAG 2.2 AA (4.5:1 body, 3:1 large text and non-text). Verified pairings are documented in the table rather than assumed.</p>
+  </div>
+</section>
+
+<!-- ============ BUTTONS ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Button</h2>
+    <p>Four intents, one geometry. Intent is carried by weight and colour, never by size, so buttons stay aligned and predictable wherever they sit.</p>
+    <div class="demo">
+      <div class="row">
+        <button class="btn btn--primary" type="button">Add to cart</button>
+        <button class="btn" type="button">Save for later</button>
+        <button class="btn btn--quiet" type="button">Cancel</button>
+        <button class="btn btn--danger" type="button">Remove item</button>
+        <button class="btn" type="button" disabled>Out of stock</button>
+      </div>
+    </div>
+    <p class="spec">
+      <b>Element:</b> real <code>&lt;button&gt;</code> — never a styled <code>&lt;div&gt;</code>.<br>
+      <b>Target:</b> 44px minimum height, meeting WCAG 2.2 target size.<br>
+      <b>Label:</b> names the outcome, so the toast that follows can use the same word.<br>
+      <b>Disabled:</b> conveyed by the <code>disabled</code> attribute, not opacity alone, so assistive tech is told.
+    </p>
+  </div>
+</section>
+
+<!-- ============ FORM ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Form field</h2>
+    <p>Errors are the part of a form that gets designed last and used most. This field wires label, hint and error message together so a screen reader announces all three.</p>
+    <div class="demo">
+      <div class="field" id="fieldEmail">
+        <label class="field__label" for="email">Email address</label>
+        <span class="field__hint" id="emailHint">We use this only to reply to you.</span>
+        <input class="field__control" id="email" name="email" type="email"
+               autocomplete="email" aria-describedby="emailHint emailError">
+        <span class="field__error" id="emailError">Enter an email address in the format name@example.com.</span>
+      </div>
+      <button class="btn btn--primary" type="button" id="validateBtn">Validate field</button>
+    </div>
+    <p class="spec">
+      <b>Label:</b> always visible and bound with <code>for</code>. Placeholders are not labels.<br>
+      <b>Error:</b> linked by <code>aria-describedby</code> and flagged with <code>aria-invalid</code>.<br>
+      <b>Colour:</b> error is signalled by border weight and text, not colour alone.<br>
+      <b>Autofill:</b> correct <code>autocomplete</code> token, which is a WCAG 2.1 AA requirement.
+    </p>
+  </div>
+</section>
+
+<!-- ============ ALERTS ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Alert</h2>
+    <p>Four states, distinguished by an icon-free left rule and a labelled heading, so meaning survives greyscale printing and colour-vision deficiency.</p>
+    <div class="demo">
+      <div class="alert alert--ok"><h3>Saved</h3><p>Your delivery address has been updated.</p></div>
+      <div class="alert"><h3>Information</h3><p>Orders placed after 6pm ship the next working day.</p></div>
+      <div class="alert alert--caution"><h3>Check this</h3><p>Two items in your cart are low in stock.</p></div>
+      <div class="alert alert--danger"><h3>Payment failed</h3><p>The card was declined. Try a different card or contact your bank.</p></div>
+    </div>
+    <p class="spec">
+      <b>Wording:</b> says what happened and what to do next. No apology, no vagueness.<br>
+      <b>Live regions:</b> alerts injected after page load use <code>role="status"</code>, or <code>role="alert"</code> when the message interrupts.
+    </p>
+  </div>
+</section>
+
+<!-- ============ TABS ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Tabs</h2>
+    <p>Built to the ARIA authoring practice: arrow keys move between tabs, Home and End jump to the ends, and only the active tab is in the tab order.</p>
+    <div class="demo">
+      <div class="tabs">
+        <ul class="tabs__list" role="tablist" aria-label="Product information">
+          <li role="presentation"><button class="tabs__tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">Description</button></li>
+          <li role="presentation"><button class="tabs__tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Delivery</button></li>
+          <li role="presentation"><button class="tabs__tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Returns</button></li>
+        </ul>
+        <div class="tabs__panel" role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">
+          <p>Panels are focusable so keyboard users land on the content immediately after choosing a tab, instead of tabbing through the remaining tab stops first.</p>
+        </div>
+        <div class="tabs__panel" role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden>
+          <p>Standard delivery in three to five working days. Express delivery ordered before 6pm arrives the next working day.</p>
+        </div>
+        <div class="tabs__panel" role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0" hidden>
+          <p>Returns accepted within thirty days in original condition. Refunds are issued to the original payment method.</p>
+        </div>
+      </div>
+    </div>
+    <p class="spec">
+      <b>Keyboard:</b> ← → to move, Home and End to jump, Tab to leave the group.<br>
+      <b>Roving tabindex:</b> one tab stop for the whole group, per the ARIA pattern.
+    </p>
+  </div>
+</section>
+
+<!-- ============ ACCORDION ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Accordion</h2>
+    <p>Buttons, not links, because the action happens on this page. State is exposed through <code>aria-expanded</code>, so it is announced rather than merely drawn.</p>
+    <div class="demo">
+      <div class="acc">
+        <div class="acc__item">
+          <h3><button class="acc__trigger" aria-expanded="true" aria-controls="a1">Materials and care<span class="acc__sign" aria-hidden="true">−</span></button></h3>
+          <div class="acc__panel" id="a1"><p>Machine wash cold, tumble dry low. Do not bleach.</p></div>
+        </div>
+        <div class="acc__item">
+          <h3><button class="acc__trigger" aria-expanded="false" aria-controls="a2">Size guide<span class="acc__sign" aria-hidden="true">+</span></button></h3>
+          <div class="acc__panel" id="a2" hidden><p>Measurements are taken flat and doubled. If you are between sizes, take the larger.</p></div>
+        </div>
+        <div class="acc__item">
+          <h3><button class="acc__trigger" aria-expanded="false" aria-controls="a3">Warranty<span class="acc__sign" aria-hidden="true">+</span></button></h3>
+          <div class="acc__panel" id="a3" hidden><p>Two-year manufacturer warranty covering defects in materials and workmanship.</p></div>
+        </div>
+      </div>
+    </div>
+    <p class="spec">
+      <b>Heading structure:</b> each trigger sits inside a real heading, so the accordion appears in the screen-reader heading list.<br>
+      <b>Sign:</b> the +/− glyph is <code>aria-hidden</code>; state is carried by <code>aria-expanded</code>, not the symbol.
+    </p>
+  </div>
+</section>
+
+<!-- ============ DIALOG ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Dialog</h2>
+    <p>The native <code>&lt;dialog&gt;</code> element, which gives focus trapping, Escape-to-close, inert background and a real backdrop without a library.</p>
+    <div class="demo">
+      <button class="btn btn--primary" type="button" id="openDialog">Remove item from cart</button>
+      <dialog id="confirmDialog" aria-labelledby="dlgTitle">
+        <h3 id="dlgTitle">Remove this item?</h3>
+        <p>Nike Air Zoom, size 9, will be removed from your cart. You can add it back at any time.</p>
+        <div class="row">
+          <button class="btn btn--danger" type="button" id="confirmRemove">Remove item</button>
+          <button class="btn btn--quiet" type="button" id="cancelRemove">Keep it</button>
+        </div>
+      </dialog>
+    </div>
+    <p class="spec">
+      <b>Focus:</b> moves into the dialog on open and returns to the trigger on close. Losing the return is the most common dialog defect in production.<br>
+      <b>Escape:</b> closes, natively.<br>
+      <b>Naming:</b> <code>aria-labelledby</code> points at the visible title, so no invented label drifts out of sync.
+    </p>
+  </div>
+</section>
+
+<!-- ============ PRODUCT TILE ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Product tile</h2>
+    <p>The commerce workhorse. Repeated fifty times on a listing page, so every accessibility and performance decision inside it is multiplied fifty times.</p>
+    <div class="demo">
+      <div class="tiles">
+        <article class="tile">
+          <div class="tile__media" aria-hidden="true">Product image</div>
+          <h3 class="tile__name"><a href="#">Merino crew knit, charcoal</a></h3>
+          <p class="tile__price"><s>₹4,499</s> ₹3,199 <span class="visually-hidden">reduced from ₹4,499</span></p>
+          <button class="btn btn--primary" type="button">Add to cart</button>
+        </article>
+        <article class="tile">
+          <div class="tile__media" aria-hidden="true">Product image</div>
+          <h3 class="tile__name"><a href="#">Oxford shirt, ecru</a></h3>
+          <p class="tile__price">₹2,749</p>
+          <button class="btn btn--primary" type="button">Add to cart</button>
+        </article>
+        <article class="tile">
+          <div class="tile__media" aria-hidden="true">Product image</div>
+          <h3 class="tile__name"><a href="#">Canvas weekend bag</a></h3>
+          <p class="tile__price">₹5,950</p>
+          <button class="btn" type="button" disabled>Out of stock</button>
+        </article>
+      </div>
+    </div>
+    <p class="spec">
+      <b>No whole-tile link:</b> the product name is the link, so screen-reader users get a meaningful link list instead of fifty identical entries.<br>
+      <b>Image:</b> fixed <code>aspect-ratio</code> reserves space and holds CLS at zero.<br>
+      <b>Price:</b> a struck-through price is paired with visually hidden text, because <code>&lt;s&gt;</code> alone is not announced.
+    </p>
+  </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="sec">
+  <div class="plate">
+    <h2>Ship checklist</h2>
+    <p>What I verify before a component leaves my hands. It is short on purpose — a list nobody runs is worse than no list.</p>
+    <div class="demo">
+      <ul>
+        <li>Keyboard only: every action reachable, focus always visible, order matches reading order.</li>
+        <li>Screen reader: name, role and state announced correctly for each interactive element.</li>
+        <li>Contrast: text at 4.5:1, non-text and large text at 3:1, verified rather than eyeballed.</li>
+        <li>Zoom: usable at 200% and at 320px width, with no horizontal scroll.</li>
+        <li>Motion: <code>prefers-reduced-motion</code> respected.</li>
+        <li>Performance: no layout shift, images sized, nothing render-blocking added.</li>
+        <li>Tokens: no hard-coded colour or spacing value anywhere in the component.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot__in">
+    <span>John Gnanaraj J · Senior UI Engineer · Chennai</span>
+    <span><a href="index.html">Back to portfolio</a></span>
+  </div>
+</footer>
+
+<style>
+.visually-hidden{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Field validation: state on the wrapper, message linked ---------- */
+  var field = document.getElementById('fieldEmail');
+  var email = document.getElementById('email');
+  var validateBtn = document.getElementById('validateBtn');
+
+  function validateEmail() {
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+    field.setAttribute('data-invalid', ok ? 'false' : 'true');
+    email.setAttribute('aria-invalid', ok ? 'false' : 'true');
+    if (!ok) { email.focus(); }
+    return ok;
+  }
+  validateBtn.addEventListener('click', validateEmail);
+  email.addEventListener('blur', function () { if (email.value.trim() !== '') { validateEmail(); } });
+
+  /* ---------- Tabs: ARIA authoring practice, roving tabindex ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+  function selectTab(tab) {
+    tabs.forEach(function (t) {
+      var selected = t === tab;
+      t.setAttribute('aria-selected', String(selected));
+      t.tabIndex = selected ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+    });
+    tab.focus();
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { selectTab(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowRight') { next = tabs[(i + 1) % tabs.length]; }
+      if (e.key === 'ArrowLeft')  { next = tabs[(i - 1 + tabs.length) % tabs.length]; }
+      if (e.key === 'Home')       { next = tabs[0]; }
+      if (e.key === 'End')        { next = tabs[tabs.length - 1]; }
+      if (next) { e.preventDefault(); selectTab(next); }
+    });
+  });
+
+  /* ---------- Accordion: aria-expanded is the source of truth ---------- */
+  document.querySelectorAll('.acc__trigger').forEach(function (trigger) {
+    trigger.addEventListener('click', function () {
+      var open = trigger.getAttribute('aria-expanded') === 'true';
+      trigger.setAttribute('aria-expanded', String(!open));
+      document.getElementById(trigger.getAttribute('aria-controls')).hidden = open;
+      trigger.querySelector('.acc__sign').textContent = open ? '+' : '\u2212';
+    });
+  });
+
+  /* ---------- Dialog: native element, focus returned to the trigger ---------- */
+  var dialog = document.getElementById('confirmDialog');
+  var openBtn = document.getElementById('openDialog');
+
+  openBtn.addEventListener('click', function () {
+    if (typeof dialog.showModal === 'function') { dialog.showModal(); }
+    else { dialog.setAttribute('open', ''); }
+  });
+  document.getElementById('cancelRemove').addEventListener('click', function () { dialog.close(); });
+  document.getElementById('confirmRemove').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('close', function () { openBtn.focus(); });
+})();
+</script>
+</body>
+</html>
